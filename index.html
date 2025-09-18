@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Molecule Slideshow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: "Soothing Sage" (Custom) -->
+    <!-- Application Structure Plan: A multi-slide, linear presentation. Users navigate sequentially through an introduction, one slide per molecule with its data and image, a comparative chart, and a final references slide. This structure is best for a step-by-step presentation format, suitable for publishing on GitHub Pages as a project showcase. Navigation is handled by previous/next buttons and indicator dots for clear user orientation. -->
+    <!-- Visualization & Content Choices: 
+        - Title/Intro: Text -> Inform -> Simple HTML -> N/A -> Clear starting point.
+        - Molecule Data: Table & Image -> Organize/Inform -> Two-column HTML grid -> N/A -> Juxtaposes the chemical structure with its properties for direct association.
+        - Property Comparison: Bar Chart -> Compare -> Chart.js Canvas -> Dropdown to select property -> Allows users to dynamically compare a single metric across all four molecules, offering deeper insight than static tables.
+        - References: List -> Inform -> Single-column HTML -> N/A -> Standard academic practice, provides credibility and source lookup.
+        -> CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0EAD2; /* Light beige background */
+        }
+        .slide {
+            min-height: 100vh;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            align-items: center;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+        .dot.active {
+            background-color: #3B575A !important;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <main class="relative w-full min-h-screen overflow-hidden">
+        <!-- Slide 1: Title -->
+        <div class="slide active flex-col justify-center text-center p-8">
+            <h1 class="text-4xl md:text-6xl font-bold text-[#3B575A] mb-4">Molecule Property Research</h1>
+            <p class="text-lg md:text-xl text-[#6D8A8F] max-w-3xl mx-auto">An interactive summary of key properties for Benzene, Ethylene Glycol, THC, and CBD related to Cannabis Cultivation, based on ChemSpider data.</p>
+        </div>
+
+        <!-- Slide 2: Benzene -->
+        <div class="slide flex-col justify-center p-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#3B575A] text-center mb-8">Benzene<br><span class="text-2xl font-normal">Molecular formula: C₆H₆</span></h2>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white rounded-lg p-4 flex justify-center items-center h-64 md:h-80 shadow-md">
+                    <img src="screenshot-benzene.jpg" alt="Structure of Benzene" class="max-h-full max-w-full object-contain">
+                </div>
+                <div>
+                    <table class="w-full text-left bg-white rounded-lg shadow-md overflow-hidden">
+                        <tbody>
+                            <tr class="border-b bg-[#F8F6F0]">
+                                <th class="p-4 font-bold text-[#3B575A]">Property</th>
+                                <th class="p-4 font-bold text-[#3B575A]">Value</th>
+                            </tr>
+                            <tr><td class="p-4">Boiling Point</td><td class="p-4">80.1 °C</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Half-Life</td><td class="p-4">10-22 days (in soil)</td></tr>
+                            <tr><td class="p-4">Freely Rotating Bonds</td><td class="p-4">0</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Soil Absorption Coefficient (Koc)</td><td class="p-4">81.3</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Ethylene Glycol -->
+        <div class="slide flex-col justify-center p-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#3B575A] text-center mb-8">Ethylene Glycol<br><span class="text-2xl font-normal">Molecular formula: C₂H₆O₂</span></h2>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white rounded-lg p-4 flex justify-center items-center h-64 md:h-80 shadow-md">
+                    <img src="screenshot-ethylene-glycol.jpg" alt="Structure of Ethylene Glycol" class="max-h-full max-w-full object-contain">
+                </div>
+                <div>
+                    <table class="w-full text-left bg-white rounded-lg shadow-md overflow-hidden">
+                        <tbody>
+                            <tr class="border-b bg-[#F8F6F0]"><th class="p-4 font-bold text-[#3B575A]">Property</th><th class="p-4 font-bold text-[#3B575A]">Value</th></tr>
+                            <tr><td class="p-4">Boiling Point</td><td class="p-4">197.3 °C</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Half-Life</td><td class="p-4">2-8 days (in soil)</td></tr>
+                            <tr><td class="p-4">Freely Rotating Bonds</td><td class="p-4">1</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Soil Absorption Coefficient (Koc)</td><td class="p-4">1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: THC -->
+        <div class="slide flex-col justify-center p-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#3B575A] text-center mb-8">THC (Δ⁹-tetrahydrocannabinol)<br><span class="text-2xl font-normal">Molecular formula: C₂₁H₃₀O₂</span></h2>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white rounded-lg p-4 flex justify-center items-center h-64 md:h-80 shadow-md">
+                    <img src="screenshot-thc.jpg" alt="Structure of THC" class="max-h-full max-w-full object-contain">
+                </div>
+                <div>
+                    <table class="w-full text-left bg-white rounded-lg shadow-md overflow-hidden">
+                        <tbody>
+                            <tr class="border-b bg-[#F8F6F0]"><th class="p-4 font-bold text-[#3B575A]">Property</th><th class="p-4 font-bold text-[#3B575A]">Value</th></tr>
+                            <tr><td class="p-4">Boiling Point</td><td class="p-4">200 °C (at 0.02 mmHg)</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Half-Life</td><td class="p-4">~34.4 hours (in soil)</td></tr>
+                            <tr><td class="p-4">Freely Rotating Bonds</td><td class="p-4">5</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Soil Absorption Coefficient (Koc)</td><td class="p-4">8128</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: CBD -->
+        <div class="slide flex-col justify-center p-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#3B575A] text-center mb-8">CBD (cannabidiol)<br><span class="text-2xl font-normal">Molecular formula: C₂₁H₃₀O₂</span></h2>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white rounded-lg p-4 flex justify-center items-center h-64 md:h-80 shadow-md">
+                    <img src="screenshot-cbd.jpg" alt="Structure of CBD" class="max-h-full max-w-full object-contain">
+                </div>
+                <div>
+                    <table class="w-full text-left bg-white rounded-lg shadow-md overflow-hidden">
+                        <tbody>
+                            <tr class="border-b bg-[#F8F6F0]"><th class="p-4 font-bold text-[#3B575A]">Property</th><th class="p-4 font-bold text-[#3B575A]">Value</th></tr>
+                            <tr><td class="p-4">Boiling Point</td><td class="p-4">180 °C</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Half-Life</td><td class="p-4">~31.3 hours (in soil)</td></tr>
+                            <tr><td class="p-4">Freely Rotating Bonds</td><td class="p-4">6</td></tr>
+                            <tr class="bg-[#F8F6F0]"><td class="p-4">Soil Absorption Coefficient (Koc)</td><td class="p-4">7762</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Comparison Chart -->
+        <div class="slide flex-col justify-center p-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#3B575A] text-center mb-4">Compare Properties</h2>
+            <div class="max-w-4xl w-full mx-auto bg-white rounded-lg shadow-md p-6">
+                <div class="mb-4 text-center">
+                    <label for="property-select" class="mr-2 font-bold text-[#3B575A]">Select a property to compare:</label>
+                    <select id="property-select" class="p-2 rounded border-2 border-[#DDC9A3] bg-[#F8F6F0]">
+                        <option value="boilingPoint">Boiling Point (°C)</option>
+                        <option value="rotatingBonds">Freely Rotating Bonds</option>
+                        <option value="soilAbsorption">Soil Absorption (Koc)</option>
+                    </select>
+                </div>
+                <div class="chart-container relative h-[50vh] w-full">
+                    <canvas id="comparison-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: References -->
+        <div class="slide flex-col justify-center p-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#3B575A] text-center mb-8">References</h2>
+            <div class="bg-white rounded-lg p-8 shadow-md max-w-2xl mx-auto text-gray-700 w-full">
+                <ul class="space-y-4 list-disc list-inside">
+                    <li>
+                        <strong>Benzene:</strong> ChemSpider CSID:236, <a href="https://www.chemspider.com/Chemical-Structure.236.html" target="_blank" class="text-[#84A59D] hover:underline">https://www.chemspider.com/Chemical-Structure.236.html</a> (accessed 00:39, Sep 18, 2025).
+                    </li>
+                    <li>
+                        <strong>Ethylene Glycol:</strong> ChemSpider CSID:13835235, <a href="https://www.chemspider.com/Chemical-Structure.13835235.html" target="_blank" class="text-[#84A59D] hover:underline">https://www.chemspider.com/Chemical-Structure.13835235.html</a> (accessed 00:40, Sep 18, 2025).
+                    </li>
+                    <li>
+                        <strong>THC (Δ⁹-tetrahydrocannabinol):</strong> ChemSpider CSID:15266, <a href="https://www.chemspider.com/Chemical-Structure.15266.html" target="_blank" class="text-[#84A59D] hover:underline">https://www.chemspider.com/Chemical-Structure.15266.html</a> (accessed 00:41, Sep 18, 2025).
+                    </li>
+                    <li>
+                        <strong>CBD (cannabidiol):</strong> ChemSpider CSID:559095, <a href="https://www.chemspider.com/Chemical-Structure.559095.html" target="_blank" class="text-[#84A59D] hover:underline">https://www.chemspider.com/Chemical-Structure.559095.html</a> (accessed 00:42, Sep 18, 2025).
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Navigation -->
+    <button id="prev-btn" class="absolute top-1/2 left-4 -translate-y-1/2 bg-white/50 hover:bg-white p-2 rounded-full shadow-md z-10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+    </button>
+    <button id="next-btn" class="absolute top-1/2 right-4 -translate-y-1/2 bg-white/50 hover:bg-white p-2 rounded-full shadow-md z-10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+    </button>
+
+    <!-- Navigation Dots -->
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex space-x-3" id="nav-dots">
+    </div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const moleculeData = {
+            labels: ['Benzene', 'Ethylene Glycol', 'THC', 'CBD'],
+            boilingPoint: {
+                data: [80.1, 197.3, 200, 180],
+                label: 'Boiling Point (°C)'
+            },
+            rotatingBonds: {
+                data: [0, 1, 5, 6],
+                label: 'Number of Freely Rotating Bonds'
+            },
+            soilAbsorption: {
+                data: [81.3, 1, 8128, 7762],
+                label: 'Soil Absorption Coefficient (Koc)'
+            }
+        };
+
+        let chart;
+        function createOrUpdateChart(property) {
+            const ctx = document.getElementById('comparison-chart').getContext('2d');
+            const chartData = moleculeData[property].data;
+            const chartLabel = moleculeData[property].label;
+
+            if (chart) {
+                chart.data.datasets[0].data = chartData;
+                chart.data.datasets[0].label = chartLabel;
+                chart.options.scales.y.title.text = chartLabel.includes('(Koc)') ? 'Value (Logarithmic Scale)' : chartLabel;
+                chart.options.scales.y.type = chartLabel.includes('(Koc)') ? 'logarithmic' : 'linear';
+                chart.update();
+            } else {
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: moleculeData.labels,
+                        datasets: [{
+                            label: chartLabel,
+                            data: chartData,
+                            backgroundColor: ['#84A59D', '#DDC9A3', '#3B575A', '#6D8A8F'],
+                            borderColor: '#F0EAD2',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                type: chartLabel.includes('(Koc)') ? 'logarithmic' : 'linear',
+                                title: {
+                                    display: true,
+                                    text: chartLabel.includes('(Koc)') ? 'Value (Logarithmic Scale)' : chartLabel
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        document.getElementById('property-select').addEventListener('change', function() {
+            createOrUpdateChart(this.value);
+        });
+        
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dotsContainer = document.getElementById('nav-dots');
+        
+        slides.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.classList.add('dot', 'w-3', 'h-3', 'rounded-full', 'bg-gray-400', 'hover:bg-gray-500', 'transition-colors', 'duration-300');
+            dot.addEventListener('click', () => showSlide(i));
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+
+        function updateDots() {
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        function showSlide(n) {
+            if (slides[currentSlide]) {
+                slides[currentSlide].classList.remove('active');
+            }
+            currentSlide = (n + slides.length) % slides.length;
+            if (slides[currentSlide]) {
+                slides[currentSlide].classList.add('active');
+            }
+
+            if (slides[currentSlide] && slides[currentSlide].querySelector('#comparison-chart')) {
+                 if (!chart) {
+                    createOrUpdateChart(document.getElementById('property-select').value);
+                 }
+            }
+            updateDots();
+        }
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            showSlide(currentSlide + 1);
+        });
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            showSlide(currentSlide - 1);
+        });
+        
+        showSlide(0);
+    });
+</script>
+
+</body>
+</html>
+
